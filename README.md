@@ -56,19 +56,18 @@ The `Renovate` workflow runs hourly or manually from `main`. Its app token
 is scoped to `dotvim`. The action and Renovate container image are pinned;
 Renovate manages updates to both. Do not enable the public Renovate app.
 
-Keep **Allow GitHub Actions to create and approve pull requests** enabled
-for the repository. The `Dependency review` workflow reviews pull requests
-from `renovate-f1sherman[bot]` and checks them again daily.
+The shared review service receives GitHub webhook events for pull requests
+and check results. `automated-pr-review-bot` posts code reviews and separate
+risk assessments. The service applies the same review and automatic merge
+policy used by the other configured repositories. GitHub still enforces
+the branch rules. There is no separate dependency review Actions workflow
+and no `pull_request_target` policy exception is needed.
 
-The workflow approves and tries to merge a single Vim pin update only when
-its upstream diff modifies existing top-level Markdown docs and no other
-files. GitHub still enforces the branch rules. Code changes, workflow
-updates, and unresolved comparisons need human review.
-
-External releases wait seven days. For Vim pins that track a Git branch,
-Renovate can open the pull request immediately, but the workflow waits
-seven days from the upstream commit date before approving it. Repositories
-under `f1sherman` have no cooldown. GitHub security alerts that Renovate can
-identify open without a cooldown and need human review. GitHub does not
-track advisories for the Vim pins. If you know a Vim update fixes a
-vulnerability, label it `security` and review it without waiting.
+Renovate waits seven days for external releases. For Vim pins that track a
+Git branch, it reads the upstream commit date from the GitHub API and waits
+seven days before opening the update. Missing timestamps block updates.
+Repositories under `f1sherman` have no cooldown. GitHub security alerts that
+Renovate can identify open without a cooldown and do not enable Renovate's
+automatic merge. GitHub does not track advisories for the Vim pins. For a
+known Vim security fix, update the pin manually and request prompt review;
+a `security` label alone does not bypass Renovate's cooldown.
