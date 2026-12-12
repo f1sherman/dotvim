@@ -116,7 +116,7 @@ def review(path, head, approved, message):
         api(f"{path}/reviews", "POST", {"commit_id": head, "event": event, "body": body})
 
 
-def vimrc(repo, sha):
+def read_vimrc(repo, sha):
     payload = api(f"repos/{repo}/contents/vimrc?ref={sha}")
     return base64.b64decode(payload["content"]).decode()
 
@@ -125,12 +125,10 @@ def inspect(repo, path, pr, now):
     base, head = pr["base"]["sha"], pr["head"]["sha"]
     if any(label["name"] == "security" for label in pr["labels"]):
         return False, "Security update. No cooldown. Review and merge it manually."
-    if pr["changed_files"] != 1:
+    files = api(f"{path}/files") if pr["changed_files"] == 1 else []
+    if len(files) != 1 or files[0]["filename"] != "vimrc" or files[0]["status"] != "modified":
         return False, "Manual review. This is not a single Vim dependency pin update."
-    file, = api(f"{path}/files")
-    if file["filename"] != "vimrc" or file["status"] != "modified":
-        return False, "Manual review. This is not a single Vim dependency pin update."
-    pin = changed_pin(vimrc(repo, base), vimrc(repo, head))
+    pin = changed_pin(read_vimrc(repo, base), read_vimrc(repo, head))
     if not pin:
         return False, "Manual review. The change is not an isolated pin update."
     upstream, branch, old, new = pin
