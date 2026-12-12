@@ -18,17 +18,19 @@
         "(?:^|\\n)[ \\t]*Plug '(?<depName>[\\w.-]+/[\\w.-]+)', \\{ 'commit': '(?<currentDigest>[a-f0-9]{40})' \\} \" (?<currentValue>[\\w./-]+)",
         "(?:^|\\n)let s:plug_commit = '(?<currentDigest>[a-f0-9]{40})' \" (?<depName>junegunn/vim-plug) (?<currentValue>[\\w./-]+)"
       ],
-      "packageNameTemplate": "https://github.com/{{{depName}}}.git",
-      "datasourceTemplate": "git-refs"
+      "datasourceTemplate": "custom.github-branch-commit",
+      "versioningTemplate": "exact"
     }
   ],
+  "customDatasources": {
+    "github-branch-commit": {
+      "defaultRegistryUrlTemplate": "https://api.github.com/repos/{{{packageName}}}/commits/{{{currentValue}}}",
+      "transformTemplates": [
+        "{\"releases\": [{\"version\": \"{{{currentValue}}}\", \"digest\": sha, \"releaseTimestamp\": commit.committer.date}], \"sourceUrl\": \"https://github.com/{{{packageName}}}\"}"
+      ]
+    }
+  },
   "packageRules": [
-    {
-      "description": "Git refs do not have release timestamps. The review workflow checks commit age.",
-      "matchDatasources": ["git-refs"],
-      "minimumReleaseAge": null,
-      "groupName": null
-    },
     {
       "description": "First-party dependencies can update immediately.",
       "matchPackageNames": ["/^(https:\\/\\/github\\.com\\/)?f1sherman\\//i"],
