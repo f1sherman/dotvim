@@ -17,7 +17,8 @@ jobs:
   review:
     if: >-
       (github.event_name == 'pull_request_target' &&
-      github.event.pull_request.user.login == 'renovate[bot]') ||
+      github.event.pull_request.user.login == 'renovate-f1sherman[bot]' &&
+      github.event.pull_request.user.id == 275366934) ||
       (github.event_name != 'pull_request_target' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     timeout-minutes: 5

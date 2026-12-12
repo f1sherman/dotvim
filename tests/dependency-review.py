@@ -10,6 +10,15 @@ changed_pin, assess, process = (reviewer[name] for name in ("changed_pin", "asse
 
 
 class DependencyReview(unittest.TestCase):
+    def setUp(self):
+        self.repo = "f1sherman/dotvim"
+        self.pr = {
+            "state": "open", "draft": False, "labels": [],
+            "user": {"login": "renovate-f1sherman[bot]", "id": 275366934},
+            "base": {"ref": "main", "sha": "a" * 40},
+            "head": {"ref": "renovate/plugin", "sha": "b" * 40, "repo": {"full_name": self.repo}},
+        }
+
     def test_only_one_digest_can_change(self):
         old, new = "a" * 40, "b" * 40
         pin = f"  Plug 'owner/plugin', {{ 'commit': '{old}' }} \" main\n"
@@ -46,25 +55,39 @@ class DependencyReview(unittest.TestCase):
         self.assertEqual(api.call_args_list[0].args[:2], (f"{path}/reviews/42/dismissals", "PUT"))
         self.assertEqual(api.call_args_list[1].args[2]["event"], "COMMENT")
 
-    def test_merge_uses_only_the_reviewed_head(self):
-        repo = "f1sherman/dotvim"
-        pr = {
-            "state": "open", "draft": False, "labels": [],
-            "user": {"id": 29139614},
-            "base": {"ref": "main", "sha": "a" * 40},
-            "head": {"ref": "renovate/plugin", "sha": "b" * 40, "repo": {"full_name": repo}},
+    def test_ineligible_pull_requests_receive_no_review_or_merge(self):
+        pr = self.pr
+        rejected = {
+            "public bot": dict(pr, user={"login": "renovate[bot]", "id": 29139614}),
+            "spoofed login": dict(pr, user={"login": "renovate-f1sherman[bot]", "id": 123}),
+            "fork": dict(pr, head=dict(pr["head"], repo={"full_name": "other/dotvim"})),
+            "draft": dict(pr, draft=True),
+            "wrong target": dict(pr, base=dict(pr["base"], ref="dev")),
         }
+        for reason, rejected_pr in rejected.items():
+            with self.subTest(reason=reason):
+                api, review = Mock(return_value=rejected_pr), Mock()
+                with patch.dict(process.__globals__, {"api": api, "review": review}):
+                    process(self.repo, 1, None)
+                api.assert_called_once_with(f"repos/{self.repo}/pulls/1")
+                review.assert_not_called()
+
+    def test_merge_uses_only_the_reviewed_head(self):
+        repo, pr = self.repo, self.pr
         moved = dict(pr, head=dict(pr["head"], sha="c" * 40))
         path = f"repos/{repo}/pulls/1"
         inspect = Mock(return_value=(True, "Low risk."))
-        with patch.dict(process.__globals__, {"inspect": inspect, "review": Mock()}):
+        review = Mock()
+        with patch.dict(process.__globals__, {"inspect": inspect, "review": review}):
             api = Mock(side_effect=[pr, moved])
             with patch.dict(process.__globals__, {"api": api}):
                 process(repo, 1, None)
                 self.assertEqual(api.call_count, 2)
+                review.assert_not_called()
             api = Mock(side_effect=[pr, pr, {"merged": True}])
             with patch.dict(process.__globals__, {"api": api}):
                 process(repo, 1, None)
+                review.assert_called_once_with(path, "b" * 40, True, "Low risk.")
                 api.assert_called_with(f"{path}/merge", "PUT", {"sha": "b" * 40, "merge_method": "squash"})
 
 

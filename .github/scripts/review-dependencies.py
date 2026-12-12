@@ -7,7 +7,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-BOT_ID = 29139614  # renovate[bot]
+BOT_ID = 275366934  # renovate-f1sherman[bot]
 SHA = r"[0-9a-f]{40}"
 PINS = re.compile(
     rf"(?:[ \t]*Plug '(?P<plugin>[\w.-]+/[\w.-]+)', "
