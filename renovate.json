@@ -1,0 +1,38 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "automerge": false,
+  "rebaseWhen": "behind-base-branch",
+  "minimumReleaseAge": "7 days",
+  "minimumReleaseAgeBehaviour": "timestamp-required",
+  "vulnerabilityAlerts": {
+    "minimumReleaseAge": null,
+    "addLabels": ["security"],
+    "automerge": false
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^vimrc$/"],
+      "matchStrings": [
+        "(?:^|\\n)[ \\t]*Plug '(?<depName>[\\w.-]+/[\\w.-]+)', \\{ 'commit': '(?<currentDigest>[a-f0-9]{40})' \\} \" (?<currentValue>[\\w./-]+)",
+        "(?:^|\\n)let s:plug_commit = '(?<currentDigest>[a-f0-9]{40})' \" (?<depName>junegunn/vim-plug) (?<currentValue>[\\w./-]+)"
+      ],
+      "packageNameTemplate": "https://github.com/{{{depName}}}.git",
+      "datasourceTemplate": "git-refs"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Git refs do not have release timestamps. The review workflow checks commit age.",
+      "matchDatasources": ["git-refs"],
+      "minimumReleaseAge": null,
+      "groupName": null
+    },
+    {
+      "description": "First-party dependencies can update immediately.",
+      "matchPackageNames": ["/^(https:\\/\\/github\\.com\\/)?f1sherman\\//i"],
+      "minimumReleaseAge": null
+    }
+  ]
+}
