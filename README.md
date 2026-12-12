@@ -2,22 +2,18 @@
 
 ## Installation
 
+Install `fzf` 0.63 or later and `ripgrep` with your package manager.
+The Vim plugins use the `fzf` binary on `PATH`. Do not use the plugin's
+binary download prompt. Update `fzf` with your package manager instead.
+
 ```shell
 git clone git@github.com:f1sherman/dotvim.git ~/.vim
-
-cd ~/.vim
-
 ln -s ~/.vim/vimrc ~/.vimrc
-
-# Create a directory at ~/.vimtmp for temp files
-mkdir ~/.vimtmp
-
-# Start nvim to install vim-plug and plugins
-nvim
-
-# Quit nvim and Install YouCompleteMe
-~/.vim/plugged/YouCompleteMe/install.py
+mkdir -p ~/.vimtmp ~/.local/share/nvim/sessions
 ```
+
+Start `vim` or `nvim -u ~/.vim/vimrc`. On first use, the editor downloads
+vim-plug and installs the plugins at the commits in `vimrc`.
 
 ## Clipboard in Herdr
 
@@ -34,17 +30,35 @@ reads, and nested tmux provider selection.
 ## Update
 
 ```shell
-git pull origin main
-
-# If any new plugins were added:
-nvim +PlugUpdate
+git -C ~/.vim pull origin main
 ```
 
-## To add more plugins
+Run `:PlugUpdate` in the editor to apply the new plugin pins. Restart the
+editor. Vim and Neovim share their plugin directory, but each editor loads
+its own colorscheme. Run `:PlugUpdate` in both if you use both editors.
+If your shell still adds `~/.fzf/bin` to `PATH`, remove that entry so the
+editor uses the package-managed `fzf`.
 
-```shell
-# Add 'Plug' line to vimrc (see existing vimrc for examples)
-nvim +PlugUpdate +qall
-add any additional/special instructions to this README
-commit changes
-```
+To add a plugin, copy a `Plug` line in `vimrc`. Set its GitHub repository,
+full commit SHA, and upstream branch. The comment at the end of the line
+tells Renovate which branch to follow. Run `:PlugInstall` to test the pin.
+
+## Dependency reviews
+
+Give the [Renovate GitHub app](https://github.com/apps/renovate) access to
+`dotvim`. Keep **Allow GitHub Actions to create and approve pull requests**
+enabled for the repository. The `Dependency review` workflow reviews
+Renovate pull requests and checks them again daily.
+
+The workflow approves and tries to merge a single Vim pin update only when
+its upstream diff modifies existing top-level Markdown docs and no other
+files. GitHub still enforces the branch rules. Code changes, workflow
+updates, and unresolved comparisons need human review.
+
+External releases wait seven days. For Vim pins that track a Git branch,
+Renovate can open the pull request immediately, but the workflow waits
+seven days from the upstream commit date before approving it. Repositories
+under `f1sherman` have no cooldown. GitHub security alerts that Renovate can
+identify open without a cooldown and need human review. GitHub does not
+track advisories for the Vim pins. If you know a Vim update fixes a
+vulnerability, label it `security` and review it without waiting.

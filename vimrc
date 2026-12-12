@@ -25,54 +25,65 @@ if has('nvim') && $HERDR_ENV ==# '1' && empty($TMUX)
 EOF
 endif
 
-let data_dir = has('nvim') ? stdpath('data') . '/site' : '~/.vim'
-if empty(glob(data_dir . '/autoload/plug.vim'))
-  silent execute '!curl -fLo '.data_dir.'/autoload/plug.vim --create-dirs  https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
-  autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
+let s:plug_commit = '4c4e56b5f7384369927a075804b6a17de7644edd' " junegunn/vim-plug master
+let s:data_dir = has('nvim') ? stdpath('data') . '/site' : expand('~/.vim')
+let s:plug_file = s:data_dir . '/vim-plug/' . s:plug_commit . '/autoload/plug.vim'
+if !filereadable(s:plug_file)
+  let s:url = 'https://raw.githubusercontent.com/junegunn/vim-plug/' . s:plug_commit . '/plug.vim'
+  call mkdir(fnamemodify(s:plug_file, ':h'), 'p')
+  let s:download = s:plug_file . '.' . getpid()
+  call system('curl -fsSL -o ' . shellescape(s:download) . ' ' . shellescape(s:url))
+  if v:shell_error || rename(s:download, s:plug_file) != 0
+    call delete(s:download)
+    echoerr 'Could not install pinned vim-plug: ' . s:plug_commit
+    finish
+  endif
+  let s:vimrc = expand('<sfile>:p')
+  autocmd VimEnter * ++once PlugInstall --sync | execute 'source ' . fnameescape(s:vimrc)
 endif
+execute 'source ' . fnameescape(s:plug_file)
 
 call plug#begin('~/.vim/plugged')
-Plug 'tpope/vim-obsession'
-" Plugins
+Plug 'tpope/vim-obsession', { 'commit': 'dad3b5a1f9b661e27cb77fc69308287349d3cf30' } " master
 if has('nvim')
-  Plug 'maxmx03/solarized.nvim'
+  Plug 'maxmx03/solarized.nvim', { 'commit': 'a8085e29883ddcfb39bd46197eb32ef00df05368' } " main
 else
-  Plug 'altercation/vim-colors-solarized'
-end
-Plug 'alvan/vim-closetag'
-Plug 'AndrewRadev/splitjoin.vim'
-Plug 'chaoren/vim-wordmotion'
-Plug 'Chiel92/vim-autoformat'
-Plug 'christoomey/vim-tmux-navigator'
-Plug 'DataWraith/auto_mkdir'
-Plug 'haya14busa/is.vim'
-Plug 'jgdavey/vim-blockle'
-Plug 'jiangmiao/auto-pairs'
-Plug 'junegunn/fzf', { 'dir': '~/.fzf', 'do': './install --all' }
-Plug 'junegunn/fzf.vim'
-Plug 'junegunn/vim-peekaboo'
-Plug 'kana/vim-textobj-user'
-Plug 'maxmellon/vim-jsx-pretty'
-Plug 'mbbill/undotree'
-Plug 'mileszs/ack.vim'
-Plug 'nelstrom/vim-textobj-rubyblock'
-Plug 'pangloss/vim-javascript'
-Plug 'pedrohdz/vim-yaml-folds'
-Plug 'plasticboy/vim-markdown'
-Plug 'scrooloose/nerdcommenter'
-Plug 'tpope/vim-dispatch'
-Plug 'tpope/vim-endwise'
-Plug 'tpope/vim-fugitive'
-Plug 'tpope/vim-haml'
-Plug 'tpope/vim-rails'
-Plug 'tpope/vim-repeat'
-Plug 'tpope/vim-rhubarb'
-Plug 'tpope/vim-surround'
-Plug 'terryma/vim-expand-region'
-Plug 'tpope/vim-abolish'
-Plug 'vim-ruby/vim-ruby'
-"Plug 'dense-analysis/ale'
+  Plug 'altercation/vim-colors-solarized', { 'commit': '528a59f26d12278698bb946f8fb82a63711eec21' } " master
+endif
+Plug 'alvan/vim-closetag', { 'commit': 'd0a562f8bdb107a50595aefe53b1a690460c3822' } " master
+Plug 'AndrewRadev/splitjoin.vim', { 'commit': '659635fd768d8061b0db89a1ecb4611718a41277' } " main
+Plug 'chaoren/vim-wordmotion', { 'commit': 'df77e7286f24155d62e10f45273a646e735af284' } " master
+Plug 'Chiel92/vim-autoformat', { 'commit': 'e89c47a89909a69c4b4426a71e99c197adae7a44' } " master
+Plug 'christoomey/vim-tmux-navigator', { 'commit': 'fb217852efb294a50a10507fc8d53709696b6e23' } " master
+Plug 'DataWraith/auto_mkdir', { 'commit': '377ea6fea37b952d18a5a34f7d5fe03d29e01219' } " master
+Plug 'haya14busa/is.vim', { 'commit': 'd393cb346dcdf733fecd7bbfc45b70b8c05e9eb4' } " master
+Plug 'jgdavey/vim-blockle', { 'commit': '71532ed05c84ca0a0cee95d2cba68a3cf1e182b7' } " master
+Plug 'jiangmiao/auto-pairs', { 'commit': '39f06b873a8449af8ff6a3eee716d3da14d63a76' } " master
+Plug 'junegunn/fzf', { 'commit': '6307f4dd36e7dcc942df3e51749c198259a2c9c7' } " master
+Plug 'junegunn/fzf.vim', { 'commit': 'fe5f1fd45418c1a4d905f44a59357008058cc789' } " master
+Plug 'junegunn/vim-peekaboo', { 'commit': '2a8a3187ba6b15201b2563a3f0331fcdf49da36c' } " master
+Plug 'kana/vim-textobj-user', { 'commit': '41a675ddbeefd6a93664a4dc52f302fe3086a933' } " master
+Plug 'maxmellon/vim-jsx-pretty', { 'commit': '6989f1663cc03d7da72b5ef1c03f87e6ddb70b41' } " master
+Plug 'mbbill/undotree', { 'commit': '6fa6b57cda8459e1e4b2ca34df702f55242f4e4d' } " master
+Plug 'mileszs/ack.vim', { 'commit': '36e40f9ec91bdbf6f1adf408522a73a6925c3042' } " master
+Plug 'nelstrom/vim-textobj-rubyblock', { 'commit': '2b882e2cc2599078f75e6e88cd268192bf7b27bf' } " master
+Plug 'pangloss/vim-javascript', { 'commit': 'b26c9edb3563e02f5c0b20580f7cf9743e95b157' } " master
+Plug 'pedrohdz/vim-yaml-folds', { 'commit': '890ccd8e5370808d569e96dbb06cbeca2cf5993a' } " master
+Plug 'plasticboy/vim-markdown', { 'commit': '1bc9d0cd8e1cc3e901b0a49c2b50a843f1c89397' } " master
+Plug 'scrooloose/nerdcommenter', { 'commit': '99b7a8dfa9dbb3a227b193c8909997ce85b3dbae' } " master
+Plug 'tpope/vim-dispatch', { 'commit': 'a2ff28abdb2d89725192db5b8562977d392a4d3f' } " master
+Plug 'tpope/vim-endwise', { 'commit': '4994afb0cdf956d9a665a14b9c834869e602c396' } " master
+Plug 'tpope/vim-fugitive', { 'commit': '3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0' } " master
+Plug 'tpope/vim-haml', { 'commit': 'c30ee7d885aa1a1cf17d856ab932de75ab789d5d' } " master
+Plug 'tpope/vim-rails', { 'commit': 'b0a5c76f86ea214ade36ab0b811e730c3f0add67' } " master
+Plug 'tpope/vim-repeat', { 'commit': '65846025c15494983dafe5e3b46c8f88ab2e9635' } " master
+Plug 'tpope/vim-rhubarb', { 'commit': '5496d7c94581c4c9ad7430357449bb57fc59f501' } " master
+Plug 'tpope/vim-surround', { 'commit': '3d188ed2113431cf8dac77be61b842acb64433d9' } " master
+Plug 'terryma/vim-expand-region', { 'commit': '966513543de0ddc2d673b5528a056269e7917276' } " master
+Plug 'tpope/vim-abolish', { 'commit': 'dcbfe065297d31823561ba787f51056c147aa682' } " master
+Plug 'vim-ruby/vim-ruby', { 'commit': 'bf3a5994ce63796db7b1b04aea92772271f387aa' } " master
 call plug#end()
+delcommand PlugUpgrade
 
 set background=dark
 
@@ -145,8 +156,16 @@ nnoremap <silent> N Nzz
 " Disable ex mode
 nnoremap Q <nop>
 
-" use FZF to fuzzy-search files
-nnoremap <C-P> :Files<cr>
+" Check the package-managed binary before FZF can offer to download one.
+function! s:FindFiles()
+  let l:version = executable('fzf') ? matchlist(system('fzf --version'), '^\(\d\+\)\.\(\d\+\)') : []
+  if empty(l:version) || (str2nr(l:version[1]) == 0 && str2nr(l:version[2]) < 63)
+    echoerr 'Install fzf 0.63 or later with your package manager.'
+    return
+  endif
+  Files
+endfunction
+nnoremap <C-P> :call <SID>FindFiles()<cr>
 
 " make FZF Files window bigger
 if exists('$TMUX')

@@ -1,6 +1,7 @@
 *.swp
 .netrwhist
 autoload/plug.vim*
+vim-plug/
 plugged/
 .aider*
 .claude/settings.local.json
