@@ -45,10 +45,20 @@ tells Renovate which branch to follow. Run `:PlugInstall` to test the pin.
 
 ## Dependency reviews
 
-Give the [Renovate GitHub app](https://github.com/apps/renovate) access to
-`dotvim`. Keep **Allow GitHub Actions to create and approve pull requests**
-enabled for the repository. The `Dependency review` workflow reviews
-Renovate pull requests and checks them again daily.
+Give the existing `renovate-f1sherman` GitHub app access to `dotvim` through
+**Only select repositories**, not account-wide access. Add these repository
+Actions secrets from that app:
+
+- `RENOVATE_APP_ID`: the app ID.
+- `RENOVATE_APP_PRIVATE_KEY`: the app's private key.
+
+The `Renovate` workflow runs hourly or manually from `main`. Its app token
+is scoped to `dotvim`. The action and Renovate container image are pinned;
+Renovate manages updates to both. Do not enable the public Renovate app.
+
+Keep **Allow GitHub Actions to create and approve pull requests** enabled
+for the repository. The `Dependency review` workflow reviews pull requests
+from `renovate-f1sherman[bot]` and checks them again daily.
 
 The workflow approves and tries to merge a single Vim pin update only when
 its upstream diff modifies existing top-level Markdown docs and no other
