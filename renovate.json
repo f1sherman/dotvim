@@ -18,7 +18,6 @@
         "(?:^|\\n)[ \\t]*Plug '(?<depName>[\\w.-]+/[\\w.-]+)', \\{ 'commit': '(?<currentDigest>[a-f0-9]{40})' \\} \" (?<currentValue>[\\w./-]+)",
         "(?:^|\\n)let s:plug_commit = '(?<currentDigest>[a-f0-9]{40})' \" (?<depName>junegunn/vim-plug) (?<currentValue>[\\w./-]+)"
       ],
-      "packageNameTemplate": "{{{depName}}}",
       "datasourceTemplate": "custom.github-branch-commit",
       "versioningTemplate": "exact"
     }
