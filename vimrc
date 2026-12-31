@@ -25,7 +25,7 @@ if has('nvim') && $HERDR_ENV ==# '1' && empty($TMUX)
 EOF
 endif
 
-let s:plug_commit = '4c4e56b5f7384369927a075804b6a17de7644edd' " junegunn/vim-plug master
+let s:plug_commit = 'c403804ad386d2f73fed351e6aadf0ee31708c5d' " junegunn/vim-plug master
 let s:data_dir = has('nvim') ? stdpath('data') . '/site' : expand('~/.vim')
 let s:plug_file = s:data_dir . '/vim-plug/' . s:plug_commit . '/autoload/plug.vim'
 if !filereadable(s:plug_file)
